@@ -7,6 +7,8 @@ import com.veterinaria.api.entity.AtencionClinica;
 import com.veterinaria.api.entity.Mascota;
 import com.veterinaria.api.entity.Veterinaria;
 import com.veterinaria.api.entity.Veterinario;
+import com.veterinaria.api.entity.enums.EstadoAtencionClinica;
+import com.veterinaria.api.entity.enums.TipoAtencion;
 import com.veterinaria.api.exception.BadRequestException;
 import com.veterinaria.api.exception.ResourceNotFoundException;
 import com.veterinaria.api.repository.AtencionClinicaRepository;
@@ -53,6 +55,24 @@ public class AtencionClinicaService {
                 ()-> new ResourceNotFoundException("No se encontró al veterinario con id "+consultaMedicaRequestDto.veterinarioId())
 
         );
+
+
+        //validar que si el user eligió CONSULTA, que si o si el estado sea Finalizada, y de paso le ponemos la fecha de ahora
+        if(consultaMedicaRequestDto.tipoAtencion().equals(TipoAtencion.CONSULTA) &&
+                consultaMedicaRequestDto.estado().equals(EstadoAtencionClinica.EN_CURSO)){
+            throw new BadRequestException("En caso de que la atención sea una CONSULTA, el estado deberá ser FINALIZADA");
+
+        }
+
+
+        //validar que si es cualquiera de los otros 3 que no le deje en caso de venir con estado FINALIZADA
+        if(consultaMedicaRequestDto.tipoAtencion().equals(TipoAtencion.INTERNACION) ||
+                consultaMedicaRequestDto.tipoAtencion().equals(TipoAtencion.CIRUGIA) ||
+                        consultaMedicaRequestDto.tipoAtencion().equals(TipoAtencion.TRATAMIENTO_DIARIO)
+                && consultaMedicaRequestDto.estado().equals(EstadoAtencionClinica.FINALIZADA)){
+            throw new BadRequestException("No es posible que una internación, cirugía o tratamiento diario sean finalizados hoy, debe tener un estado: en curso y seguimineto lógico en Evoluciones");
+        }
+
 
         //  pasar de dto a entidad para luego poder mandarle a la base de datos, y asignar fecha actual
         AtencionClinica consulta = AtencionClinica.builder()
