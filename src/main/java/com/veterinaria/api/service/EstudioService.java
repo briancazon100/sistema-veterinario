@@ -3,14 +3,13 @@ package com.veterinaria.api.service;
 import com.veterinaria.api.dtos.estudiosComplemenetariosDto.EstudiosRequestDto;
 import com.veterinaria.api.dtos.estudiosComplemenetariosDto.EstudiosResponseDto;
 import com.veterinaria.api.dtos.estudiosComplemenetariosDto.ResultadoEstudiosDto;
-import com.veterinaria.api.entity.ConsultaMedica;
-import com.veterinaria.api.entity.Desparasitaciones;
+import com.veterinaria.api.entity.AtencionClinica;
 import com.veterinaria.api.entity.EstudioComplementario;
 import com.veterinaria.api.entity.Veterinaria;
 import com.veterinaria.api.entity.enums.EstadoEstudio;
 import com.veterinaria.api.exception.BadRequestException;
 import com.veterinaria.api.exception.ResourceNotFoundException;
-import com.veterinaria.api.repository.ConsultaMedicaRepository;
+import com.veterinaria.api.repository.AtencionClinicaRepository;
 import com.veterinaria.api.repository.EstudioRepository;
 import com.veterinaria.api.repository.MascotaRepository;
 import com.veterinaria.api.repository.VeterinariaRepository;
@@ -30,7 +29,7 @@ import java.util.List;
 public class EstudioService {
 
     private final EstudioRepository estudioRepository;
-    private final ConsultaMedicaRepository consultaMedicaRepository;
+    private final AtencionClinicaRepository consultaMedicaRepository;
     private final MascotaRepository mascotaRepository;
     private final CloudinaryService cloudinaryService;
 
@@ -45,7 +44,7 @@ public class EstudioService {
                 "No se encotró a la veterinaria con id  "+veterinariaId
         ));
         //encontrar la consulta
-        ConsultaMedica consultaMedica= consultaMedicaRepository.findByIdAndVeterinariaId(estudiosRequestDto.consultaId(),
+        AtencionClinica consultaMedica= consultaMedicaRepository.findByIdAndVeterinariaId(estudiosRequestDto.consultaId(),
                 veterinariaId).orElseThrow(()->
                 new ResourceNotFoundException("No se encontró la consulta con id "+estudiosRequestDto.consultaId()));
 

@@ -1,11 +1,13 @@
-package com.veterinaria.api.dtos.consultaMedicaDto;
+package com.veterinaria.api.dtos.atencionClinicaDto;
 
+import com.veterinaria.api.entity.enums.EstadoAtencionClinica;
+import com.veterinaria.api.entity.enums.TipoAtencion;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 
-public record ConsultaMedicaRequestDto(
+public record AtencionClinicaRequestDto(
 
         @NotBlank(message = "El motivo es obligatorio")
         String motivo,
@@ -27,7 +29,18 @@ public record ConsultaMedicaRequestDto(
         Long mascotaId,
 
         @NotNull(message = "El veterinario es obligatorio")
-        Long veterinarioId
+        Long veterinarioId,
+
+        LocalDate fechaFin,
+
+        String detalleProcedimiento,
+
+        @NotNull(message = "El tipo de atenciòn es obligatorio")
+        TipoAtencion tipoAtencion,
+
+        @NotNull(message = "El estado es obligatorio")
+        EstadoAtencionClinica estado
+
 
 
 

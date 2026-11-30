@@ -40,8 +40,8 @@ public class EstudioComplementario {
     private String urlArchivo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "consulta_id", nullable = false)
-    private ConsultaMedica consultaMedica;
+    @JoinColumn(name = "atencion_id", nullable = false)
+    private AtencionClinica consultaMedica;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "veterinaria_id", nullable = false)

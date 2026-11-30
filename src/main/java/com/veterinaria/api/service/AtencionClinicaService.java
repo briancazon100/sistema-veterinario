@@ -1,13 +1,15 @@
 package com.veterinaria.api.service;
 
-import com.veterinaria.api.dtos.consultaMedicaDto.ConsultaMedicaRequestDto;
-import com.veterinaria.api.dtos.consultaMedicaDto.ConsultaMedicaResponseDto;
-import com.veterinaria.api.entity.ConsultaMedica;
+import com.veterinaria.api.dtos.atencionClinicaDto.AtencionClinicaRequestDto;
+import com.veterinaria.api.dtos.atencionClinicaDto.AtencionClinicaResponseDto;
+import com.veterinaria.api.dtos.atencionClinicaDto.FechaFinYEstadoAtencionRequestDto;
+import com.veterinaria.api.entity.AtencionClinica;
 import com.veterinaria.api.entity.Mascota;
 import com.veterinaria.api.entity.Veterinaria;
 import com.veterinaria.api.entity.Veterinario;
+import com.veterinaria.api.exception.BadRequestException;
 import com.veterinaria.api.exception.ResourceNotFoundException;
-import com.veterinaria.api.repository.ConsultaMedicaRepository;
+import com.veterinaria.api.repository.AtencionClinicaRepository;
 import com.veterinaria.api.repository.MascotaRepository;
 import com.veterinaria.api.repository.VeterinariaRepository;
 import com.veterinaria.api.repository.VeterinarioRepository;
@@ -23,9 +25,10 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class ConsultaMedicaService {
+@Transactional(readOnly = true)
+public class AtencionClinicaService {
 
-    private final ConsultaMedicaRepository consultaMedicaRepository;
+    private final AtencionClinicaRepository consultaMedicaRepository;
     private final MascotaRepository mascotaRepository;
     private final VeterinarioRepository veterinarioRepository;
     private final VeterinariaRepository veterinariaRepository;
@@ -33,7 +36,7 @@ public class ConsultaMedicaService {
 
     //metodo para guardar una consulta medica
     @Transactional
-    public ConsultaMedicaResponseDto save (ConsultaMedicaRequestDto consultaMedicaRequestDto){
+    public AtencionClinicaResponseDto save (AtencionClinicaRequestDto consultaMedicaRequestDto){
         Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
         Veterinaria veterinaria= veterinariaRepository.findById(veterinariaId).orElseThrow(()->
                 new ResourceNotFoundException("No se encontró la veterinaria con id "+veterinariaId));
@@ -52,8 +55,8 @@ public class ConsultaMedicaService {
         );
 
         //  pasar de dto a entidad para luego poder mandarle a la base de datos, y asignar fecha actual
-        ConsultaMedica consulta = ConsultaMedica.builder()
-                .fecha(LocalDate.now())
+        AtencionClinica consulta = AtencionClinica.builder()
+                .fechaInicio(LocalDate.now())
                 .motivo(consultaMedicaRequestDto.motivo())
                 .peso(consultaMedicaRequestDto.peso())
                 .temperatura(consultaMedicaRequestDto.temperatura())
@@ -63,10 +66,14 @@ public class ConsultaMedicaService {
                 .mascota(mascota)
                 .veterinario(veterinario)
                 .veterinaria(veterinaria)
+                .fechaFin(consultaMedicaRequestDto.fechaFin())
+                .detalleProcedimiento((consultaMedicaRequestDto.detalleProcedimiento()))
+                .tipoAtencion(consultaMedicaRequestDto.tipoAtencion())
+                .estado(consultaMedicaRequestDto.estado())
                 .build();
 
         //guardar la entidad creada en la db
-        ConsultaMedica consultaMedicaGuardada= consultaMedicaRepository.save(consulta);
+        AtencionClinica consultaMedicaGuardada= consultaMedicaRepository.save(consulta);
 
         // retornar el dto
         return mapToDTO(consultaMedicaGuardada);
@@ -75,12 +82,43 @@ public class ConsultaMedicaService {
 
 
 
+    //metodo para actualizar unicamente los atributos:fechaFin y estado
+    @Transactional
+    public AtencionClinicaResponseDto editarAtributos(Long atencionId, FechaFinYEstadoAtencionRequestDto dto){
+        Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
+
+
+        //validar que la fecha fin no sea posterior a hoy
+        if(dto.fechaFin().isAfter(LocalDate.now())){
+            throw new BadRequestException("La fecha fin no debe ser posterior a hoy");
+        }
+
+        //primero buscamos la atencion clinica a editar
+        AtencionClinica atencionClinica= consultaMedicaRepository.findByIdAndVeterinariaId(atencionId, veterinariaId).orElseThrow(()->
+                new ResourceNotFoundException("No se encontrò la atenciòn con id  "+atencionId));
+
+
+        //una vez que ya encontramos la atencion, editamos los datos necesarios
+        atencionClinica.setFechaFin(dto.fechaFin());
+        atencionClinica.setEstado(dto.estadoAtencionClinica());
+
+        //guardar en la db
+        AtencionClinica atencionClinicaActualizada= consultaMedicaRepository.save(atencionClinica);
+
+
+        //retornar el dto
+        return mapToDTO(atencionClinicaActualizada);
+
+    }
+
+
+
     //metodo para buscar una consulta por id
-    @Transactional(readOnly = true)
-    public ConsultaMedicaResponseDto findById (Long id){
+
+    public AtencionClinicaResponseDto findById (Long id){
         Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
         //verificar si existe la consulta, si no existe lanza la exception inmediatamente, si no la guarda en el object
-        ConsultaMedica consultaMedica= consultaMedicaRepository.findByIdAndVeterinariaId(id,veterinariaId ).orElseThrow(()->
+        AtencionClinica consultaMedica= consultaMedicaRepository.findByIdAndVeterinariaId(id,veterinariaId ).orElseThrow(()->
                 new ResourceNotFoundException(
                 "No se encontró la consulta con id "+id
         ));
@@ -93,8 +131,8 @@ public class ConsultaMedicaService {
 
 
     //metodo para listar todas las consultas por mascota_id
-    @Transactional(readOnly = true)
-    public List<ConsultaMedicaResponseDto> findByMascotaId(Long mascotaId){
+
+    public List<AtencionClinicaResponseDto> findByMascotaId(Long mascotaId){
         Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
         //verificamos que exista la mascota
         if(!mascotaRepository.existsByIdAndVeterinariaId(mascotaId, veterinariaId)){
@@ -102,7 +140,7 @@ public class ConsultaMedicaService {
         }
 
         //buscar en la db la lista de consultas de la mascota y luego pasar a dto y retornar esa lista
-        return consultaMedicaRepository.findByMascotaIdAndVeterinariaIdOrderByFechaDesc(mascotaId, veterinariaId)
+        return consultaMedicaRepository.findByMascotaIdAndVeterinariaIdOrderByFechaInicioDesc(mascotaId, veterinariaId)
                 .stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
@@ -110,7 +148,7 @@ public class ConsultaMedicaService {
 
 
     //metodo para listar todas las consultas registradas durante el mes actual
-    public List<ConsultaMedicaResponseDto> listarConsultasEsteMes(){
+    public List<AtencionClinicaResponseDto> listarConsultasEsteMes(){
         Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
         //obtenemos el mes actual
         YearMonth mesActual= YearMonth.now();
@@ -122,15 +160,15 @@ public class ConsultaMedicaService {
         LocalDate fin= mesActual.atEndOfMonth();
 
         //pasar a dto luego de haber buscado en ls db
-        return consultaMedicaRepository.findByVeterinariaIdAndFechaBetween(veterinariaId, inicio, fin).stream()
+        return consultaMedicaRepository.findByVeterinariaIdAndFechaInicioBetween(veterinariaId, inicio, fin).stream()
                 .map(this::mapToDTO)
                 .toList();
     }
 
-   public  ConsultaMedicaResponseDto mapToDTO(ConsultaMedica consulta) {
-        return new ConsultaMedicaResponseDto(
+   public AtencionClinicaResponseDto mapToDTO(AtencionClinica consulta) {
+        return new AtencionClinicaResponseDto(
                 consulta.getId(),
-                consulta.getFecha(),
+                consulta.getFechaInicio(),
                 consulta.getMotivo(),
                 consulta.getPeso(),
                 consulta.getTemperatura(),
@@ -140,7 +178,11 @@ public class ConsultaMedicaService {
                 consulta.getMascota().getId(),
                 consulta.getMascota().getNombre(),
                 consulta.getVeterinario().getId(),
-                consulta.getVeterinario().getNombre()
+                consulta.getVeterinario().getNombre(),
+                consulta.getFechaFin(),
+                consulta.getDetalleProcedimiento(),
+                consulta.getTipoAtencion(),
+                consulta.getEstado()
         );
     }
 }

@@ -1,6 +1,5 @@
 package com.veterinaria.api.service;
 
-import com.veterinaria.api.dtos.consultaMedicaDto.ConsultaMedicaResponseDto;
 import com.veterinaria.api.dtos.vacunasDto.VacunaEditRequestDto;
 import com.veterinaria.api.dtos.vacunasDto.VacunasRequestDto;
 import com.veterinaria.api.dtos.vacunasDto.VacunasResponseDto;
