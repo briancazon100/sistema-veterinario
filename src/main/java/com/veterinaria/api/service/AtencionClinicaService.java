@@ -64,13 +64,18 @@ public class AtencionClinicaService {
 
         }
 
-
-        //validar que si es cualquiera de los otros 3 que no le deje en caso de venir con estado FINALIZADA
-        if(consultaMedicaRequestDto.tipoAtencion().equals(TipoAtencion.INTERNACION) ||
-                consultaMedicaRequestDto.tipoAtencion().equals(TipoAtencion.CIRUGIA) ||
-                        consultaMedicaRequestDto.tipoAtencion().equals(TipoAtencion.TRATAMIENTO_DIARIO)
-                && consultaMedicaRequestDto.estado().equals(EstadoAtencionClinica.FINALIZADA)){
-            throw new BadRequestException("No es posible que una internación, cirugía o tratamiento diario sean finalizados hoy, debe tener un estado: en curso y seguimineto lógico en Evoluciones");
+        if (
+                (
+                        consultaMedicaRequestDto.tipoAtencion().equals(TipoAtencion.INTERNACION)
+                                || consultaMedicaRequestDto.tipoAtencion().equals(TipoAtencion.CIRUGIA)
+                                || consultaMedicaRequestDto.tipoAtencion().equals(TipoAtencion.TRATAMIENTO_DIARIO)
+                )
+                        &&
+                        consultaMedicaRequestDto.estado().equals(EstadoAtencionClinica.FINALIZADA)
+        ) {
+            throw new BadRequestException(
+                    "No es posible que una internación, cirugía o tratamiento diario sean finalizados hoy, debe tener un estado: en curso y seguimiento lógico en Evoluciones"
+            );
         }
 
 
