@@ -15,4 +15,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     List<Usuario> findByEstadoTrueAndVeterinariaId(Long veterinariaId);
 
     Optional<Usuario> findByIdAndVeterinariaId(Long id, Long veterinariaId);
+
+
+    boolean findByIdAndPasswordAndVeterinariaId(Long idUser,String password, Long veterinariaId);
 }

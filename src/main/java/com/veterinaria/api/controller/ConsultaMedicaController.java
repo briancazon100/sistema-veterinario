@@ -49,7 +49,7 @@ public class ConsultaMedicaController {
 
     //endpoint para editar ciertos atributos de una atencion clinica
     @PatchMapping("/{atencionId}/editar")
-    public ResponseEntity<AtencionClinicaResponseDto> editar(@PathVariable Long atencionId, @RequestBody FechaFinYEstadoAtencionRequestDto dto){
+    public ResponseEntity<AtencionClinicaResponseDto> editar(@PathVariable Long atencionId, @Valid @RequestBody FechaFinYEstadoAtencionRequestDto dto){
         return ResponseEntity.ok(consultaMedicaService.editarAtributos(atencionId,dto));
     }
 }

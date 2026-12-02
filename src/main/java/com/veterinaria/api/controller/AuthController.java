@@ -1,9 +1,6 @@
 package com.veterinaria.api.controller;
 
-import com.veterinaria.api.dtos.UserDto.JwtResponseDto;
-import com.veterinaria.api.dtos.UserDto.LoginRequestDto;
-import com.veterinaria.api.dtos.UserDto.RegistroRequestDto;
-import com.veterinaria.api.dtos.UserDto.UsuarioInfoResponseDto;
+import com.veterinaria.api.dtos.UserDto.*;
 import com.veterinaria.api.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -53,11 +50,14 @@ public class AuthController {
     }
 
 
-    //endpoint para desactivar un usuario
-    @DeleteMapping("/{id}/desactivar")
-    public ResponseEntity<Void> desactivar(@PathVariable Long id){
-        authService.desactivar(id);
-        return ResponseEntity.noContent().build();
+   
+
+
+    //endpoint para actualizar una contraseña
+    @PatchMapping("/{idUser}/cambiar-contraseña")
+    public ResponseEntity<Void> cambiarContraseña(@PathVariable Long idUser, @Valid @RequestBody UserContraseñaRequestDto dto){
+       authService.cambiarContraseña(idUser, dto);
+       return ResponseEntity.noContent().build();
     }
 
 

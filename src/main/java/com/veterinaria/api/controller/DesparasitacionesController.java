@@ -37,7 +37,7 @@ public class DesparasitacionesController {
 
     //endpoint paara editar un registro de desparasitaciones
     @PatchMapping("/{id}/edit")
-    public ResponseEntity<DesparasitacionesResponseDto> editar(@PathVariable Long id, @RequestBody DesparasitacionesEditRequestDto dto){
+    public ResponseEntity<DesparasitacionesResponseDto> editar(@PathVariable Long id, @Valid @RequestBody DesparasitacionesEditRequestDto dto){
         return ResponseEntity.ok(desparasitacionesService.editar(id, dto));
     }
 }

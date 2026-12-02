@@ -1,9 +1,6 @@
 package com.veterinaria.api.service;
-import com.veterinaria.api.dtos.UserDto.JwtResponseDto;
-import com.veterinaria.api.dtos.UserDto.LoginRequestDto;
-import com.veterinaria.api.dtos.UserDto.RegistroRequestDto;
+import com.veterinaria.api.dtos.UserDto.*;
 
-import com.veterinaria.api.dtos.UserDto.UsuarioInfoResponseDto;
 import com.veterinaria.api.dtos.clienteDto.ClienteResponseDto;
 import com.veterinaria.api.entity.Cliente;
 import com.veterinaria.api.entity.Rol;
@@ -26,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.beans.Encoder;
 import java.util.List;
 
 @Service
@@ -138,6 +136,29 @@ public List<UsuarioInfoResponseDto> listarActivos(){
     }
 
 
+
+    //metodo para que el user pueda cambiar su contraseña
+    @Transactional
+    public void cambiarContraseña(Long idUser,UserContraseñaRequestDto dto){
+        Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
+        //buscamos el user al cual le vamos a cambiar la contraseña
+        Usuario usuario= usuarioRepository.findByIdAndVeterinariaId(idUser,veterinariaId).orElseThrow(()->
+                new ResourceNotFoundException("No se encontró al usuario con id "+idUser));
+
+        //validamos que la contraseña actual realmente sea la actual
+        if(!usuarioRepository.findByIdAndPasswordAndVeterinariaId(idUser, dto.contraseñaActual(), veterinariaId)){
+            throw new BadRequestException("La contraseña actual que ha puesto no es la correcta");
+        }
+
+        //le cambiamos la contra al user y la encodeamos a formato hash
+        usuario.setPassword(passwordEncoder.encode(dto.contraseñaNueva()));
+
+
+        //guardamos en la db los cambios
+        usuarioRepository.save(usuario);
+
+
+    }
     // Método helper para no repetir el mapeo a DTO
     private UsuarioInfoResponseDto mapToDTO(Usuario usuario) {
 

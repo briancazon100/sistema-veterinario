@@ -3,6 +3,7 @@ package com.veterinaria.api.controller;
 import com.veterinaria.api.dtos.evolucionClinicaDto.EvolucionClinicaRequestDto;
 import com.veterinaria.api.dtos.evolucionClinicaDto.EvolucionClinicaResponseDto;
 import com.veterinaria.api.service.EvolucionClinicaService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class EvolucionClinicaController {
 
     //endpoint para guardar una evolucion clinica
     @PostMapping
-    public ResponseEntity<EvolucionClinicaResponseDto> save(@RequestBody EvolucionClinicaRequestDto dto){
+    public ResponseEntity<EvolucionClinicaResponseDto> save(@Valid @RequestBody EvolucionClinicaRequestDto dto){
         return new ResponseEntity<>(evolucionClinicaService.save(dto), HttpStatus.CREATED);
     }
 

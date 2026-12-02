@@ -37,7 +37,7 @@ public class VacunasController {
 
     //endpoint para actualizar los datos de un registro de vacuna, donde solamente se podran modificar el nombre, y las fechas
     @PatchMapping("/{id}/edit")
-    public ResponseEntity<VacunasResponseDto> editar(@PathVariable Long id, @RequestBody VacunaEditRequestDto vacunaEditRequestDto){
+    public ResponseEntity<VacunasResponseDto> editar(@PathVariable Long id, @Valid @RequestBody VacunaEditRequestDto vacunaEditRequestDto){
         return ResponseEntity.ok(vacunasService.editar(id, vacunaEditRequestDto));
     }
 
