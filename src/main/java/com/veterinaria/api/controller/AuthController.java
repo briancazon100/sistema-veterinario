@@ -50,7 +50,7 @@ public class AuthController {
     }
 
 
-   
+
 
 
     //endpoint para actualizar una contraseña
