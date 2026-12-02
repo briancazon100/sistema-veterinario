@@ -145,9 +145,12 @@ public List<UsuarioInfoResponseDto> listarActivos(){
         Usuario usuario= usuarioRepository.findByIdAndVeterinariaId(idUser,veterinariaId).orElseThrow(()->
                 new ResourceNotFoundException("No se encontró al usuario con id "+idUser));
 
-        //validamos que la contraseña actual realmente sea la actual
-        if(!usuarioRepository.findByIdAndPasswordAndVeterinariaId(idUser, dto.contraseñaActual(), veterinariaId)){
+        if (!passwordEncoder.matches(dto.contraseñaActual(), usuario.getPassword())) {
             throw new BadRequestException("La contraseña actual que ha puesto no es la correcta");
+        }
+
+        if (passwordEncoder.matches(dto.contraseñaNueva(), usuario.getPassword())) {
+            throw new BadRequestException("La nueva contraseña debe ser distinta a la actual");
         }
 
         //le cambiamos la contra al user y la encodeamos a formato hash

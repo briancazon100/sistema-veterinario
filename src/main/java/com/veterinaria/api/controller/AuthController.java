@@ -54,7 +54,7 @@ public class AuthController {
 
 
     //endpoint para actualizar una contraseña
-    @PatchMapping("/{idUser}/cambiar-contraseña")
+    @PatchMapping("/{idUser}/cambiar-contra")
     public ResponseEntity<Void> cambiarContraseña(@PathVariable Long idUser, @Valid @RequestBody UserContraseñaRequestDto dto){
        authService.cambiarContraseña(idUser, dto);
        return ResponseEntity.noContent().build();
