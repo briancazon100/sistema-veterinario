@@ -3,10 +3,8 @@ package com.veterinaria.api.service;
 import com.veterinaria.api.dtos.atencionClinicaDto.AtencionClinicaRequestDto;
 import com.veterinaria.api.dtos.atencionClinicaDto.AtencionClinicaResponseDto;
 import com.veterinaria.api.dtos.atencionClinicaDto.FechaFinYEstadoAtencionRequestDto;
-import com.veterinaria.api.entity.AtencionClinica;
-import com.veterinaria.api.entity.Mascota;
-import com.veterinaria.api.entity.Veterinaria;
-import com.veterinaria.api.entity.Veterinario;
+import com.veterinaria.api.dtos.clienteDto.ClienteResponseDto;
+import com.veterinaria.api.entity.*;
 import com.veterinaria.api.entity.enums.EstadoAtencionClinica;
 import com.veterinaria.api.entity.enums.TipoAtencion;
 import com.veterinaria.api.exception.BadRequestException;
@@ -15,10 +13,15 @@ import com.veterinaria.api.repository.AtencionClinicaRepository;
 import com.veterinaria.api.repository.MascotaRepository;
 import com.veterinaria.api.repository.VeterinariaRepository;
 import com.veterinaria.api.repository.VeterinarioRepository;
+import com.veterinaria.api.repository.specification.AtencionSpecification;
+import com.veterinaria.api.repository.specification.ClienteSpecification;
 import com.veterinaria.api.security.TenantContext;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -188,6 +191,19 @@ public class AtencionClinicaService {
         return consultaMedicaRepository.findByVeterinariaIdAndFechaInicioBetween(veterinariaId, inicio, fin).stream()
                 .map(this::mapToDTO)
                 .toList();
+    }
+
+
+    public Page<AtencionClinicaResponseDto> buscarAtenciones(TipoAtencion tipoAtencion, Long mascotaId, Pageable pageable) {
+        Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
+        // Creamos la especificación con los datos que llegaron
+        Specification<AtencionClinica> spec = AtencionSpecification.filtrarAtencion(tipoAtencion, mascotaId, veterinariaId);
+
+        // Ejecutamos la búsqueda dinámica
+        Page<AtencionClinica> atencionClinicas = consultaMedicaRepository.findAll(spec, pageable);
+
+        // Mapeamos a DTO y devolvemos
+        return atencionClinicas.map(this::mapToDTO);
     }
 
    public AtencionClinicaResponseDto mapToDTO(AtencionClinica consulta) {

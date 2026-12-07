@@ -3,9 +3,15 @@ package com.veterinaria.api.controller;
 import com.veterinaria.api.dtos.atencionClinicaDto.AtencionClinicaRequestDto;
 import com.veterinaria.api.dtos.atencionClinicaDto.AtencionClinicaResponseDto;
 import com.veterinaria.api.dtos.atencionClinicaDto.FechaFinYEstadoAtencionRequestDto;
+import com.veterinaria.api.dtos.clienteDto.ClienteResponseDto;
+import com.veterinaria.api.entity.enums.TipoAtencion;
 import com.veterinaria.api.service.AtencionClinicaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -52,4 +58,18 @@ public class ConsultaMedicaController {
     public ResponseEntity<AtencionClinicaResponseDto> editar(@PathVariable Long atencionId, @Valid @RequestBody FechaFinYEstadoAtencionRequestDto dto){
         return ResponseEntity.ok(consultaMedicaService.editarAtributos(atencionId,dto));
     }
+
+
+    //endpoint para buscar/listar atenciones por tipo atencion de una mascota
+    @GetMapping("/{mascotaId}/buscar")
+    public ResponseEntity<Page<AtencionClinicaResponseDto>> buscarAtenciones(
+            @RequestParam(required = false) TipoAtencion tipoAtencion,
+            @PathVariable Long mascotaId,
+            @PageableDefault(page = 0, size = 10, sort = "fechaInicio", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+
+        Page<AtencionClinicaResponseDto> resultados = consultaMedicaService.buscarAtenciones(tipoAtencion,mascotaId,pageable);
+        return ResponseEntity.ok(resultados);
+    }
+
 }
