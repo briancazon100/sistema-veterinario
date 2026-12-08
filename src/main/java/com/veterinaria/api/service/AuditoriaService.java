@@ -45,5 +45,8 @@ public class AuditoriaService {
         auditoria.setFechaHora(LocalDateTime.now());
 
 
+        auditoriaRepository.save(auditoria);
+
+
     }
 }
