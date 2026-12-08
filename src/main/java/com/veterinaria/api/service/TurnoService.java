@@ -112,7 +112,7 @@ public class TurnoService {
     //metodo para expirar turnos pendientes
     // Esta anotación ejecuta este método automáticamente todos los días a la 1:00 AM
     //@Scheduled(cron = "0 * * * * *")
-    @Scheduled(cron = "0 45 18 * * *")//probando el disparador de turnos
+    @Scheduled(cron = "0 0 1 * * *")//probando el disparador de turnos
     @Transactional
     public void expirarTurnosPendientes(){
         LocalDateTime ahora = LocalDateTime.now(ZoneId.of("America/Argentina/Jujuy"));

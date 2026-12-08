@@ -10,6 +10,9 @@ public record FechaFinYEstadoAtencionRequestDto(
         LocalDate fechaFin,
 
         @NotNull(message = "El estado de la atencion clínica es obligatorio")
-        EstadoAtencionClinica estadoAtencionClinica
+        EstadoAtencionClinica estadoAtencionClinica,
+
+        @NotNull(message = "El id de la mascota es obligatorio")
+        Long mascotaId
 ) {
 }

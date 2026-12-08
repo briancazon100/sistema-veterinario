@@ -3,7 +3,7 @@ package com.veterinaria.api.controller;
 import com.veterinaria.api.dtos.atencionClinicaDto.AtencionClinicaRequestDto;
 import com.veterinaria.api.dtos.atencionClinicaDto.AtencionClinicaResponseDto;
 import com.veterinaria.api.dtos.atencionClinicaDto.FechaFinYEstadoAtencionRequestDto;
-import com.veterinaria.api.dtos.clienteDto.ClienteResponseDto;
+import com.veterinaria.api.dtos.atencionClinicaDto.CambiarEstadoRequestDto;
 import com.veterinaria.api.entity.enums.TipoAtencion;
 import com.veterinaria.api.service.AtencionClinicaService;
 import jakarta.validation.Valid;
@@ -70,6 +70,13 @@ public class ConsultaMedicaController {
 
         Page<AtencionClinicaResponseDto> resultados = consultaMedicaService.buscarAtenciones(tipoAtencion,mascotaId,pageable);
         return ResponseEntity.ok(resultados);
+    }
+
+    //endpoint para actualizar el tipo de atencion de una atencion, en caso de que el caso empeore
+    //ej de tratamiento por moquillo pasa a internacion por agravantes
+    @PatchMapping("/{atencionId}/editarTipoAtencion")
+    public ResponseEntity<AtencionClinicaResponseDto> editarTipoAtencion(@PathVariable Long atencionId, @Valid @RequestBody CambiarEstadoRequestDto dto){
+        return ResponseEntity.ok(consultaMedicaService.cambiarTipoAtencion(atencionId, dto));
     }
 
 }

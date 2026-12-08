@@ -2,6 +2,7 @@ package com.veterinaria.api.service;
 
 import com.veterinaria.api.dtos.atencionClinicaDto.AtencionClinicaRequestDto;
 import com.veterinaria.api.dtos.atencionClinicaDto.AtencionClinicaResponseDto;
+import com.veterinaria.api.dtos.atencionClinicaDto.CambiarEstadoRequestDto;
 import com.veterinaria.api.dtos.atencionClinicaDto.FechaFinYEstadoAtencionRequestDto;
 import com.veterinaria.api.dtos.clienteDto.ClienteResponseDto;
 import com.veterinaria.api.entity.*;
@@ -116,6 +117,7 @@ public class AtencionClinicaService {
         Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
 
 
+
         //validar que la fecha fin no sea posterior a hoy
         if(dto.fechaFin().isAfter(LocalDate.now())){
             throw new BadRequestException("La fecha fin no debe ser posterior a hoy");
@@ -130,8 +132,20 @@ public class AtencionClinicaService {
         atencionClinica.setFechaFin(dto.fechaFin());
         atencionClinica.setEstado(dto.estadoAtencionClinica());
 
+        //en caso de que el estado de la atencion sea FALLECIDO, deberemos setear el estado de esa mascota a False
+        if(dto.estadoAtencionClinica()==EstadoAtencionClinica.FALLECIDO){
+            Mascota mascota= mascotaRepository.findByIdAndEstadoTrueAndVeterinariaId(dto.mascotaId(), veterinariaId).orElseThrow(
+                    ()->new ResourceNotFoundException("No se encontró a la mascota con id "+dto.mascotaId())
+            );
+
+            //le cambiamos el estado a false
+            mascota.setEstado(false);
+        }
+
         //guardar en la db
         AtencionClinica atencionClinicaActualizada= consultaMedicaRepository.save(atencionClinica);
+
+
 
 
         //retornar el dto
@@ -204,6 +218,36 @@ public class AtencionClinicaService {
 
         // Mapeamos a DTO y devolvemos
         return atencionClinicas.map(this::mapToDTO);
+    }
+
+
+
+    //metodo para editar el tipo de una atencion, esto cuando el problema inicial que tenia la mascota cambia/empeora
+    //y requiere de otro de tipo de atencion, por ejemplo de tratiemiento por moquillo a internacion
+    public AtencionClinicaResponseDto cambiarTipoAtencion(Long atencionId, CambiarEstadoRequestDto dto){
+        Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
+        //validamos que no sea consulta
+        if(dto.tipoAtencion()==TipoAtencion.CONSULTA){
+            throw  new BadRequestException("No podes cambiar una atencion de tipo CONSULTA");
+        }
+
+        //validamos que el estado de la atencion no sea finalizada o fallecido
+        if(dto.estadoAtencionClinica()==EstadoAtencionClinica.FINALIZADA || dto.estadoAtencionClinica()==EstadoAtencionClinica.FALLECIDO){
+            throw new BadRequestException("No podes editar una atencion de tipo Finalizada/Fallecido");
+        }
+
+        //buscamos la atencion a editar
+        AtencionClinica atencionClinica= consultaMedicaRepository.findByIdAndVeterinariaId(atencionId, veterinariaId).orElseThrow(
+                ()-> new ResourceNotFoundException("No se encontró la atencion con id "+atencionId)
+        );
+
+        //actualizamos el campo de esa atencion
+        atencionClinica.setTipoAtencion(dto.tipoAtencion());
+
+        //guardar en la db los cambios
+        AtencionClinica atencionClinicaActualizada=consultaMedicaRepository.save(atencionClinica);
+
+        return mapToDTO(atencionClinicaActualizada);
     }
 
    public AtencionClinicaResponseDto mapToDTO(AtencionClinica consulta) {
