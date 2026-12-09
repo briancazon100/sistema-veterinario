@@ -224,6 +224,7 @@ public class AtencionClinicaService {
 
     //metodo para editar el tipo de una atencion, esto cuando el problema inicial que tenia la mascota cambia/empeora
     //y requiere de otro de tipo de atencion, por ejemplo de tratiemiento por moquillo a internacion
+    @Transactional
     public AtencionClinicaResponseDto cambiarTipoAtencion(Long atencionId, CambiarEstadoRequestDto dto){
         Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
         //validamos que no sea consulta
