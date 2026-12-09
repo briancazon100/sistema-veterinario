@@ -1,5 +1,6 @@
 package com.veterinaria.api.service;
 
+import com.veterinaria.api.dtos.evolucionClinicaDto.EditarEvolucionRequestDto;
 import com.veterinaria.api.dtos.evolucionClinicaDto.EvolucionClinicaRequestDto;
 import com.veterinaria.api.dtos.evolucionClinicaDto.EvolucionClinicaResponseDto;
 import com.veterinaria.api.entity.AtencionClinica;
@@ -84,6 +85,34 @@ public class EvolucionClinicaService {
     }
 
 
+
+    //metodo para editar un registro de evolucion, todos menos el veterinario , la atencionId ni la veterinaria, por reglas de negocio
+    @Transactional
+    public EvolucionClinicaResponseDto editar(Long evolucionId, EditarEvolucionRequestDto dto){
+        Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
+        //validar que la fechaHora no sea posterior a ahora
+        if(dto.fechaHora().isAfter(LocalDateTime.now())){
+            throw  new BadRequestException("La fecha hora no debe ser posterior a ahora");
+        }
+
+        //buscamos el id de la evolucion a editar
+        EvolucionClinica evolucionClinica= evolucionClinicaRepository.findByIdAndVeterinariaId(evolucionId, veterinariaId).orElseThrow(
+                ()->new ResourceNotFoundException("No se encontró la evolución con id "+evolucionId)
+        );
+
+        //una vez encontrado el registro, editamos sus campos por los que vienen del dto
+        evolucionClinica.setFechaHora(dto.fechaHora());
+        evolucionClinica.setPeso(dto.peso());
+        evolucionClinica.setTemperatura(dto.temperatura());
+        evolucionClinica.setFrecuenciaCardiaca(dto.frecuenciaCardiaca());
+        evolucionClinica.setNotasEvolucion(dto.notasEvolucion());
+
+        //guardamos en la db
+        EvolucionClinica evolucionClinicaActualizada=evolucionClinicaRepository.save(evolucionClinica);
+
+        //retornar
+        return mapToDto(evolucionClinicaActualizada);
+    }
 
     //metodo helper para pasar de entity a dto
     public EvolucionClinicaResponseDto mapToDto(EvolucionClinica evolucionClinica){

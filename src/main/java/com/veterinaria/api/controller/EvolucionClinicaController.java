@@ -1,5 +1,6 @@
 package com.veterinaria.api.controller;
 
+import com.veterinaria.api.dtos.evolucionClinicaDto.EditarEvolucionRequestDto;
 import com.veterinaria.api.dtos.evolucionClinicaDto.EvolucionClinicaRequestDto;
 import com.veterinaria.api.dtos.evolucionClinicaDto.EvolucionClinicaResponseDto;
 import com.veterinaria.api.service.EvolucionClinicaService;
@@ -30,6 +31,13 @@ public class EvolucionClinicaController {
     @GetMapping("/{atencionId}/evoluciones")
     public ResponseEntity<List<EvolucionClinicaResponseDto>> listar(@PathVariable Long atencionId){
         return ResponseEntity.ok(evolucionClinicaService.listarEvoluciones(atencionId));
+    }
+
+    //endpoint para editar registros de una evolucion, todos menos el veterinario, la veterinaria ni atencionId
+    @PatchMapping("/{evolucionId}/editar")
+    public ResponseEntity<EvolucionClinicaResponseDto> editar(@PathVariable Long evolucionId, @Valid @RequestBody EditarEvolucionRequestDto dto){
+        return ResponseEntity.ok(evolucionClinicaService.editar(evolucionId, dto));
+
     }
 
 }
