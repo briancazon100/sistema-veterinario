@@ -30,6 +30,8 @@ public class ClienteService {
 
     private final VeterinariaRepository veterinariaRepository;
 
+    private final AuditoriaService auditoriaService;
+
     //metodo para guardar cliente
     @Transactional
     public ClienteResponseDto save(ClienteRequestDto clienteRequestDto) {
@@ -57,6 +59,12 @@ public class ClienteService {
 
         //3. guardar en Base De Datos
         Cliente clienteGuardado = clienteRepository.save(cliente);
+
+
+        //AUDITORIA
+
+        auditoriaService.save(veterinariaId,"CREAR","CLIENTE", "Se creó el cliente: "+clienteGuardado.getNombre()+" "+clienteGuardado.getApellido());
+
 
         // 4. Mapear Entidad a DTO para responder
         return mapToDTO(clienteGuardado);
@@ -129,6 +137,9 @@ public class ClienteService {
         //4. guardar cambios en la DB
         Cliente clienteActualizado = clienteRepository.save(cliente);
 
+        //AUDITORIA
+        auditoriaService.save(veterinariaId, "EDITAR","CLIENTE","Se editaron datos del cliente: "+clienteActualizado.getNombre()+" "+clienteActualizado.getApellido());
+
 
         // 5. Mapear y retornar DTO
         return mapToDTO(clienteActualizado);
@@ -151,6 +162,9 @@ public class ClienteService {
 
         //guardamos en la db el cliente con su nuevo estado =false osea inactivo
         clienteRepository.save(cliente);
+
+        //auditoria
+        auditoriaService.save(veterinariaId, "ELIMINAR", "CLIENTE", "Se eliminó al cliente: "+cliente.getNombre()+" "+cliente.getApellido());
 
     }
 

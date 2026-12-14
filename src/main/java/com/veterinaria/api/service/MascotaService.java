@@ -35,6 +35,7 @@ public class MascotaService {
     private final MascotaRepository mascotaRepository;
     private final VeterinariaRepository veterinariaRepository;
     private final CloudinaryService cloudinaryService;
+    private final AuditoriaService auditoriaService;
 
     //metodo para guardar mascota
     public MascotaResponseDto save(MascotaRequestDto mascotaRequestDto){
@@ -64,6 +65,9 @@ public class MascotaService {
 
         //3. guardar en la db
         Mascota mascotaGuardada= mascotaRepository.save(nuevaMascota);
+
+        //auditoria
+        auditoriaService.save(veterinariaId,"CREAR", "MASCOTA","Se creó la mascota: "+mascotaGuardada.getNombre());
 
         // 4. Retornar DTO
         return mapToDTO(mascotaGuardada);
@@ -136,6 +140,8 @@ public class MascotaService {
         Mascota actualizada= mascotaRepository.save(mascota);
 
 
+        //auditorua
+        auditoriaService.save(veterinariaId, "EDITAR", "MASCOTA","Se editaron datos de la mascota: "+actualizada.getNombre());
         //mapear a deto para responder
         return mapToDTO(actualizada);
     }
@@ -153,6 +159,9 @@ public class MascotaService {
 
         //guardar en la db el nuevo estado de la mascota, osea esta borrado pero permanece en la db
         mascotaRepository.save(mascota);
+
+        //auditorua
+        auditoriaService.save(veterinariaId, "ELIMINAR", "MASCOTA", "Se eliminó a la mascota: "+mascota.getNombre());
     }
 
 

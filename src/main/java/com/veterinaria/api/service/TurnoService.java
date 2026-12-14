@@ -40,6 +40,8 @@ public class TurnoService {
 
     private final VeterinariaRepository veterinariaRepository;
 
+    private final AuditoriaService auditoriaService;
+
     //metodo para crear un nuevo turno
     @Transactional
     public TurnoResponseDto save (TurnoRequestDto turnoRequestDto){
@@ -78,6 +80,10 @@ public class TurnoService {
 
         //pasar a la db
         Turno turnoGuardado=turnoRepository.save(turno);
+
+        //auditoria
+        auditoriaService.save(veterinariaId, "CREAR", "TURNO", "Se creó un turno(mascota: "+turnoGuardado.getMascota().getNombre()+")");
+
 
         //mepear a dto y retornar
         return mapToDTO(turnoGuardado);
@@ -174,6 +180,9 @@ public class TurnoService {
 
         //mandar a la base de datos pa que actualize
         Turno turnoActualizado=turnoRepository.save(turno);
+
+        //auditoria
+        auditoriaService.save(veterinariaId, "EDITAR", "TURNO", "Se editó el estado de un turno(fecha:"+turnoActualizado.getFechaHora()+")");
 
         //mapear de entity a dto para poder retornar
         return mapToDTO(turnoActualizado);
