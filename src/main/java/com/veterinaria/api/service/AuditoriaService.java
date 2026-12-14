@@ -50,7 +50,7 @@ public class AuditoriaService {
                 new ResourceNotFoundException("No se encontró al usuario con id "+usuarioId));
 
         //guardar en la db
-        Auditoria auditoria=null;
+        Auditoria auditoria=new Auditoria();
         auditoria.setVeterinaria(veterinaria);
         auditoria.setUsuario(usuario);
         auditoria.setAccion(accion);
