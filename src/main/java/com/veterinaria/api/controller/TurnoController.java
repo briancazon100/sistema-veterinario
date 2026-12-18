@@ -1,5 +1,6 @@
 package com.veterinaria.api.controller;
 
+import com.veterinaria.api.dtos.turnoDto.TurnoEditarRequestDto;
 import com.veterinaria.api.dtos.turnoDto.TurnoEstadoRequestDto;
 import com.veterinaria.api.dtos.turnoDto.TurnoRequestDto;
 import com.veterinaria.api.dtos.turnoDto.TurnoResponseDto;
@@ -58,5 +59,12 @@ public class TurnoController {
     public ResponseEntity<TurnoResponseDto> updateEstado(@PathVariable Long idTurno, @Valid @RequestBody TurnoEstadoRequestDto estado){
         return ResponseEntity.ok(turnoService.updateEstado(idTurno, estado));
 
+    }
+
+    //endpoint para editar registros de un turno, como no son todos los registros que se puedan editar de la entity, vamo a usar
+    // patch en lugar de put
+    @PatchMapping("/{turnoId}/editar")
+    public ResponseEntity<TurnoResponseDto> editar(@PathVariable Long turnoId,  @Valid @RequestBody TurnoEditarRequestDto dto){
+        return ResponseEntity.ok(turnoService.editar(turnoId, dto));
     }
 }

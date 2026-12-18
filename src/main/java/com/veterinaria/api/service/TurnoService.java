@@ -1,6 +1,7 @@
 package com.veterinaria.api.service;
 
 import com.veterinaria.api.dtos.desparasitaciones.DesparasitacionesResponseDto;
+import com.veterinaria.api.dtos.turnoDto.TurnoEditarRequestDto;
 import com.veterinaria.api.dtos.turnoDto.TurnoEstadoRequestDto;
 import com.veterinaria.api.dtos.turnoDto.TurnoRequestDto;
 import com.veterinaria.api.dtos.turnoDto.TurnoResponseDto;
@@ -190,6 +191,44 @@ public class TurnoService {
     }
 
 
+
+    //metodo para editar datos de un turno
+    @Transactional
+    public TurnoResponseDto editar(Long turnoId, TurnoEditarRequestDto dto){
+        Long veterinariaId = TenantContext.getCurrentTenant();  //obtenemos el id de la veterinaria activa
+
+        //encontrar el turno a editar
+        Turno turno=turnoRepository.findByIdAndVeterinariaId(turnoId, veterinariaId).orElseThrow(()-> new ResourceNotFoundException(
+                "No se encontró el turno con id "+turnoId
+        ));
+
+        //validar que la fecha y hora del turno no sean antes de ahora, no puede sacar un turno en un tiempo que ya pasó
+        if(dto.fechaHora().isBefore(LocalDateTime.now())){
+            throw new BadRequestException("El turno debe ser posterior a este momento");
+        }
+
+        //encontrar el veterinario
+        Veterinario veterinario = veterinarioRepository.findByIdAndEstadoTrueAndVeterinariaId(dto.veterinarioId(), veterinariaId).orElseThrow(()->
+                new ResourceNotFoundException("No se encontró al veterinario con id  "+dto.veterinarioId()));
+
+        //encontrar a la mascota
+        Mascota mascota= mascotaRepository.findByIdAndEstadoTrueAndVeterinariaId(dto.mascotaId(), veterinariaId).orElseThrow(()->
+                new ResourceNotFoundException("No se encontró a la mascota con id "+dto.mascotaId()));
+
+
+        //editar los campos viejos por los nuevos que vienen del dto
+        turno.setFechaHora(dto.fechaHora());
+        turno.setMotivo(dto.motivo());
+        turno.setMascota(mascota);
+        turno.setVeterinario(veterinario);
+
+
+        //guardamos en la db los cambios
+        Turno turnoActualizado=turnoRepository.save(turno);
+
+        //retornar a dto
+        return mapToDTO(turnoActualizado);
+    }
 
     // Método helper para no repetir el mapeo de ENtity a DTO
     public TurnoResponseDto mapToDTO(Turno turno) {
